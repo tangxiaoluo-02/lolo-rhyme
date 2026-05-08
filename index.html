@@ -58,12 +58,22 @@
     .rhyme-label.bai{background:rgba(255,200,100,.25)}
     .rhyme-count{margin-left:auto;font-size:12px;opacity:.7}
 
-    /* 編輯模式下，韻群卡片頭部新增按鈕 */
-    .add-char-row{display:none;padding:8px 14px;background:rgba(255,255,255,.07);border-bottom:1px solid rgba(255,255,255,.15);gap:8px;align-items:center}
-    .add-char-row input{flex:0 0 52px;font-size:20px;text-align:center;border:1px solid rgba(255,255,255,.4);border-radius:6px;padding:4px;background:rgba(255,255,255,.15);color:#FDF6E3;font-family:inherit;outline:none}
-    .add-char-row input::placeholder{color:rgba(255,255,255,.4);font-size:14px}
-    .add-char-row button{background:rgba(255,255,255,.2);color:#FDF6E3;border:1px solid rgba(255,255,255,.4);border-radius:6px;padding:5px 14px;font-size:13px;cursor:pointer;font-family:inherit}
-    .add-char-row button:hover{background:rgba(255,255,255,.35)}
+    /* 編輯模式下，韻群底部「新增字」區 */
+    .add-char-row{display:none;padding:10px 14px;background:var(--light);border-top:1px dashed var(--border);gap:8px;align-items:center;flex-wrap:wrap}
+    .add-char-row label{font-size:12px;color:var(--muted);white-space:nowrap}
+    .add-char-row input{flex:0 0 52px;font-size:22px;text-align:center;border:1.5px solid var(--border);border-radius:8px;padding:6px;background:var(--card);color:var(--text);font-family:inherit;outline:none}
+    .add-char-row input:focus{border-color:var(--red)}
+    .add-char-row input::placeholder{color:#CCC;font-size:16px}
+    .add-char-row .add-btn{background:var(--edit-bg);color:#FDF6E3;border:none;border-radius:8px;padding:7px 16px;font-size:14px;cursor:pointer;font-family:inherit}
+    .add-char-row .add-btn:hover{background:#0f2e0f}
+
+    /* 新增詞組輸入框（每個字下面，編輯模式才出現） */
+    .add-phrase-row{display:none;margin-top:4px;gap:6px;align-items:center;flex-wrap:wrap}
+    .add-phrase-row input{font-size:14px;border:1.5px solid var(--border);border-radius:6px;padding:5px 10px;background:var(--card);color:var(--text);font-family:inherit;outline:none;min-width:120px;flex:1}
+    .add-phrase-row input:focus{border-color:var(--red)}
+    .add-phrase-row input::placeholder{color:#CCC;font-size:12px}
+    .add-phrase-row .add-btn{background:var(--edit-bg);color:#FDF6E3;border:none;border-radius:6px;padding:5px 12px;font-size:13px;cursor:pointer;font-family:inherit;white-space:nowrap}
+    .add-phrase-row .add-btn:hover{background:#0f2e0f}
 
     .char-list{padding:12px 14px;display:flex;flex-direction:column;gap:10px}
     .char-row{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:start;padding:8px 10px;border-radius:8px;background:var(--cream);border:1px solid transparent;transition:border-color .15s}
@@ -306,10 +316,6 @@ function renderResult(char) {
           ${labelHtml}
           <span class="rhyme-count">${allPeers.length} 個字</span>
         </div>
-        <div class="add-char-row" id="addrow-${rhyme}">
-          <input type="text" maxlength="1" placeholder="字" id="addinput-${rhyme}">
-          <button onclick="addChar('${rhyme}')">＋ 新增</button>
-        </div>
         <div class="char-list">`;
 
     allPeers.forEach(([peerChar, peerLabel]) => {
@@ -326,29 +332,49 @@ function renderResult(char) {
         ? `restoreChar('${peerChar}','${rhyme}')`
         : `removeChar('${peerChar}','${rhyme}')`;
 
-      const chipsHtml = phrases.map(p => {
-        const phraseKey = `phrase:${peerChar}:${p}`;
+      // 原始詞組 + 手動新增的詞組
+      const customPhrases = (corrections.add.phrases || {})[peerChar] || [];
+      const allPhrases    = [...phrases, ...customPhrases];
+
+      const chipsHtml = allPhrases.map(p => {
+        const phraseKey   = `phrase:${peerChar}:${p}`;
         const phraseHidden = !!corrections.remove[phraseKey];
         if (phraseHidden && !editMode) return '';
-        const formatted = p.replace(/「(.+?)」/, (_,m) => `「<b>${m}</b>」`);
-        return `<span class="phrase-chip" data-key="${phraseKey}">
+        const formatted   = p.replace(/「(.+?)」/, (_,m) => `「<b>${m}</b>」`);
+        const opacity     = phraseHidden ? 'opacity:.35;text-decoration:line-through;' : '';
+        return `<span class="phrase-chip" style="${opacity}" data-key="${phraseKey}">
           ${formatted}
           <span class="del-phrase" onclick="removePhrase('${phraseKey}','${p}','${peerChar}')">✕</span>
         </span>`;
       }).join('');
 
+      // rowId 用連字號替代斜線避免 querySelector 問題
+      const rowId = `row-${peerChar}-${rhyme}`;
       html += `
-        <div class="char-row${isHidden?' hidden-entry':''}" id="row-${peerChar}-${rhyme}">
+        <div class="char-row${isHidden?' hidden-entry':''}" id="${rowId}">
           <div class="char-cell">
             <span class="char-kanji">${peerChar}</span>
             ${tagHtml}
           </div>
-          <div class="phrases-wrap">${chipsHtml}</div>
+          <div style="flex:1">
+            <div class="phrases-wrap">${chipsHtml || '<span style="color:#CCC;font-size:12px">（尚無詞組）</span>'}</div>
+            <div class="add-phrase-row" id="aphrow-${peerChar}-${rhyme}">
+              <input type="text" placeholder='例：清「${peerChar}」或直接輸入「前綴詞」' id="aphinput-${peerChar}-${rhyme}">
+              <button class="add-btn" onclick="addPhrase('${peerChar}','${rhyme}')">＋ 新增詞組</button>
+            </div>
+          </div>
           <button class="del-char-btn" onclick="${btnFn}">${btnLabel}</button>
         </div>`;
     });
 
-    html += `</div></div>`;
+    // 新增字的輸入列（放在字清單最下方）
+    html += `
+        <div class="add-char-row" id="addrow-${rhyme}">
+          <label>➕ 新增字到此韻：</label>
+          <input type="text" maxlength="1" placeholder="字" id="addinput-${rhyme}">
+          <button class="add-btn" onclick="addChar('${rhyme}')">確認新增</button>
+        </div>
+      </div></div>`;  // char-list + rhyme-section
   });
 
   html += `<div class="footnote">資料來源：楊麗花《曲未眠》× 教育部台語辭典<br>（文）= 文音　（白）= 白音　請以耳聽確認押韻效果</div>`;
@@ -369,9 +395,10 @@ function toggleEdit() {
 }
 
 function applyEditMode(on) {
-  document.querySelectorAll('.del-char-btn').forEach(b => b.style.display = on ? 'block' : 'none');
-  document.querySelectorAll('.del-phrase').forEach(b => b.style.display = on ? 'block' : 'none');
-  document.querySelectorAll('.add-char-row').forEach(r => r.style.display = on ? 'flex' : 'none');
+  document.querySelectorAll('.del-char-btn').forEach(b  => b.style.display = on ? 'block' : 'none');
+  document.querySelectorAll('.del-phrase').forEach(b    => b.style.display = on ? 'block' : 'none');
+  document.querySelectorAll('.add-char-row').forEach(r  => r.style.display = on ? 'flex' : 'none');
+  document.querySelectorAll('.add-phrase-row').forEach(r=> r.style.display = on ? 'flex' : 'none');
   // 被隱藏的字：非編輯模式下整行隱藏
   document.querySelectorAll('.char-row.hidden-entry').forEach(r => {
     r.style.display = on ? 'grid' : 'none';
@@ -403,6 +430,32 @@ function removePhrase(key, phrase, char) {
   corrections.remove[key] = true;
   saveCorrections(corrections);
   addLogEntry('remove_phrase', `移除「${char}」的詞組：${phrase}`, {key, phrase, char});
+  renderResult(lastQueryChar);
+  if (editMode) applyEditMode(true);
+}
+
+// ── 新增詞組到某字 ──
+function addPhrase(char, rhyme) {
+  const input  = document.getElementById(`aphinput-${char}-${rhyme}`);
+  let   phrase = input.value.trim();
+  if (!phrase) return;
+
+  // 自動補格式：如果沒有「」，把最後一個字包起來
+  if (!phrase.includes('「')) {
+    const chars = [...phrase];  // 支援多字
+    const last  = chars.pop();
+    phrase = chars.join('') + `「${last}」`;
+  }
+  // 確保末字和查詢的字相符（可選，讓殿下自由）
+
+  const corrections = getCorrections();
+  if (!corrections.add.phrases) corrections.add.phrases = {};
+  if (!corrections.add.phrases[char]) corrections.add.phrases[char] = [];
+  if (corrections.add.phrases[char].includes(phrase)) { input.value=''; return; }
+  corrections.add.phrases[char].push(phrase);
+  saveCorrections(corrections);
+  addLogEntry('add_phrase', `為「${char}」新增詞組：${phrase}`, {char, rhyme, phrase});
+  input.value = '';
   renderResult(lastQueryChar);
   if (editMode) applyEditMode(true);
 }
