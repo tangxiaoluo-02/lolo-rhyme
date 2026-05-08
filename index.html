@@ -16,301 +16,123 @@
       --wen:    #1A5C8B;
       --bai:    #8B1A1A;
       --card:   #FFFDF5;
-      --shadow: rgba(139, 26, 26, 0.12);
+      --shadow: rgba(139,26,26,.12);
+      --edit-bg:#1A4A1A;
     }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{background:var(--cream);color:var(--text);font-family:"PingFang TC","Noto Serif TC","Microsoft JhengHei",serif;min-height:100vh;padding-bottom:80px}
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    .top-stripe{height:6px;background:repeating-linear-gradient(90deg,var(--red) 0,var(--red) 20px,var(--gold) 20px,var(--gold) 40px)}
 
-    body {
-      background: var(--cream);
-      color: var(--text);
-      font-family: "PingFang TC", "Noto Serif TC", "Microsoft JhengHei", serif;
-      min-height: 100vh;
-    }
+    header{background:var(--red);color:#FDF6E3;padding:24px 20px 20px;text-align:center;position:relative;overflow:hidden}
+    header::before,header::after{content:"✦";position:absolute;font-size:48px;opacity:.12;top:50%;transform:translateY(-50%)}
+    header::before{left:16px}header::after{right:16px}
+    .header-sub{font-size:12px;letter-spacing:2px;color:var(--gold);margin-bottom:6px;opacity:.9}
+    h1{font-size:clamp(22px,6vw,32px);font-weight:700;letter-spacing:4px;line-height:1.3}
+    .header-desc{font-size:12px;margin-top:8px;opacity:.75;letter-spacing:1px}
 
-    /* ── 頂部裝飾條 ── */
-    .top-stripe {
-      height: 6px;
-      background: repeating-linear-gradient(90deg,
-        var(--red) 0, var(--red) 20px,
-        var(--gold) 20px, var(--gold) 40px);
-    }
+    .search-wrap{background:var(--light);border-bottom:2px solid var(--border);padding:20px 16px;position:sticky;top:0;z-index:10;box-shadow:0 2px 8px var(--shadow)}
+    .search-row{display:flex;gap:10px;max-width:480px;margin:0 auto}
+    #queryInput{flex:1;font-size:28px;text-align:center;border:2px solid var(--border);border-radius:10px;padding:10px 16px;background:var(--card);color:var(--text);font-family:inherit;outline:none;transition:border-color .2s;max-width:100px}
+    #queryInput:focus{border-color:var(--red)}
+    #queryInput::placeholder{color:#CCC;font-size:18px}
+    #searchBtn{background:var(--red);color:#FDF6E3;border:none;border-radius:10px;padding:10px 22px;font-size:16px;font-family:inherit;cursor:pointer;letter-spacing:2px;transition:background .2s;white-space:nowrap}
+    #searchBtn:hover{background:#6E1414}
+    .search-hint{text-align:center;font-size:12px;color:var(--muted);margin-top:8px}
 
-    /* ── Header ── */
-    header {
-      background: var(--red);
-      color: #FDF6E3;
-      padding: 24px 20px 20px;
-      text-align: center;
-      position: relative;
-      overflow: hidden;
-    }
-    header::before, header::after {
-      content: "✦";
-      position: absolute;
-      font-size: 48px;
-      opacity: 0.12;
-      top: 50%; transform: translateY(-50%);
-    }
-    header::before { left: 16px; }
-    header::after  { right: 16px; }
+    main{max-width:680px;margin:0 auto;padding:20px 14px 30px}
 
-    .header-sub {
-      font-size: 12px;
-      letter-spacing: 2px;
-      color: var(--gold);
-      margin-bottom: 6px;
-      opacity: 0.9;
-    }
-    h1 {
-      font-size: clamp(22px, 6vw, 32px);
-      font-weight: 700;
-      letter-spacing: 4px;
-      line-height: 1.3;
-    }
-    .header-desc {
-      font-size: 12px;
-      margin-top: 8px;
-      opacity: 0.75;
-      letter-spacing: 1px;
-    }
+    .welcome{text-align:center;padding:40px 20px;color:var(--muted)}
+    .welcome .big-char{font-size:64px;margin-bottom:12px;opacity:.4}
+    .welcome p{font-size:14px;line-height:1.9}
 
-    /* ── 搜尋區 ── */
-    .search-wrap {
-      background: var(--light);
-      border-bottom: 2px solid var(--border);
-      padding: 20px 16px;
-      position: sticky;
-      top: 0;
-      z-index: 10;
-      box-shadow: 0 2px 8px var(--shadow);
-    }
-    .search-row {
-      display: flex;
-      gap: 10px;
-      max-width: 480px;
-      margin: 0 auto;
-    }
-    #queryInput {
-      flex: 1;
-      font-size: 28px;
-      text-align: center;
-      border: 2px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 16px;
-      background: var(--card);
-      color: var(--text);
-      font-family: inherit;
-      outline: none;
-      transition: border-color .2s;
-      max-width: 100px;
-    }
-    #queryInput:focus { border-color: var(--red); }
-    #queryInput::placeholder { color: #CCC; font-size: 18px; }
-
-    #searchBtn {
-      background: var(--red);
-      color: #FDF6E3;
-      border: none;
-      border-radius: 10px;
-      padding: 10px 22px;
-      font-size: 16px;
-      font-family: inherit;
-      cursor: pointer;
-      letter-spacing: 2px;
-      transition: background .2s;
-      white-space: nowrap;
-    }
-    #searchBtn:hover { background: #6E1414; }
-
-    .search-hint {
-      text-align: center;
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 8px;
-    }
-
-    /* ── 主內容 ── */
-    main { max-width: 680px; margin: 0 auto; padding: 20px 14px 60px; }
-
-    /* ── 初始提示 ── */
-    .welcome {
-      text-align: center;
-      padding: 40px 20px;
-      color: var(--muted);
-    }
-    .welcome .big-char { font-size: 64px; margin-bottom: 12px; opacity: .4; }
-    .welcome p { font-size: 14px; line-height: 1.9; }
-
-    /* ── 結果標題 ── */
-    .result-title {
-      font-size: 20px;
-      font-weight: 700;
-      color: var(--red);
-      text-align: center;
-      margin-bottom: 20px;
-      letter-spacing: 2px;
-    }
-    .result-title .char-big {
-      font-size: 36px;
-      margin: 0 4px;
-      color: var(--text);
-    }
+    .result-title{font-size:20px;font-weight:700;color:var(--red);text-align:center;margin-bottom:20px;letter-spacing:2px}
+    .result-title .char-big{font-size:36px;margin:0 4px;color:var(--text)}
 
     /* ── 韻群卡片 ── */
-    .rhyme-section {
-      background: var(--card);
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
-      margin-bottom: 18px;
-      overflow: hidden;
-      box-shadow: 0 2px 8px var(--shadow);
-    }
-    .rhyme-header {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      background: var(--red);
-      color: #FDF6E3;
-      padding: 12px 18px;
-    }
-    .rhyme-name {
-      font-size: 22px;
-      font-weight: 700;
-      letter-spacing: 2px;
-    }
-    .rhyme-label {
-      font-size: 12px;
-      background: rgba(255,255,255,.2);
-      border-radius: 20px;
-      padding: 2px 10px;
-      letter-spacing: 1px;
-    }
-    .rhyme-label.wen { background: rgba(100,180,255,.25); }
-    .rhyme-label.bai { background: rgba(255,200,100,.25); }
-    .rhyme-count {
-      margin-left: auto;
-      font-size: 12px;
-      opacity: .7;
-    }
+    .rhyme-section{background:var(--card);border:1.5px solid var(--border);border-radius:12px;margin-bottom:18px;overflow:hidden;box-shadow:0 2px 8px var(--shadow)}
+    .rhyme-header{display:flex;align-items:center;gap:10px;background:var(--red);color:#FDF6E3;padding:12px 18px}
+    .rhyme-name{font-size:22px;font-weight:700;letter-spacing:2px}
+    .rhyme-label{font-size:12px;background:rgba(255,255,255,.2);border-radius:20px;padding:2px 10px;letter-spacing:1px}
+    .rhyme-label.wen{background:rgba(100,180,255,.25)}
+    .rhyme-label.bai{background:rgba(255,200,100,.25)}
+    .rhyme-count{margin-left:auto;font-size:12px;opacity:.7}
 
-    /* ── 字條列表 ── */
-    .char-list { padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+    /* 編輯模式下，韻群卡片頭部新增按鈕 */
+    .add-char-row{display:none;padding:8px 14px;background:rgba(255,255,255,.07);border-bottom:1px solid rgba(255,255,255,.15);gap:8px;align-items:center}
+    .add-char-row input{flex:0 0 52px;font-size:20px;text-align:center;border:1px solid rgba(255,255,255,.4);border-radius:6px;padding:4px;background:rgba(255,255,255,.15);color:#FDF6E3;font-family:inherit;outline:none}
+    .add-char-row input::placeholder{color:rgba(255,255,255,.4);font-size:14px}
+    .add-char-row button{background:rgba(255,255,255,.2);color:#FDF6E3;border:1px solid rgba(255,255,255,.4);border-radius:6px;padding:5px 14px;font-size:13px;cursor:pointer;font-family:inherit}
+    .add-char-row button:hover{background:rgba(255,255,255,.35)}
 
-    .char-row {
-      display: grid;
-      grid-template-columns: 44px 1fr;
-      gap: 10px;
-      align-items: start;
-      padding: 8px 10px;
-      border-radius: 8px;
-      background: var(--cream);
-      border: 1px solid transparent;
-      transition: border-color .15s;
-    }
-    .char-row:hover { border-color: var(--border); }
+    .char-list{padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+    .char-row{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:start;padding:8px 10px;border-radius:8px;background:var(--cream);border:1px solid transparent;transition:border-color .15s}
+    .char-row:hover{border-color:var(--border)}
 
-    .char-cell {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-    }
-    .char-kanji {
-      font-size: 24px;
-      font-weight: 700;
-      line-height: 1;
-      color: var(--text);
-    }
-    .char-tag {
-      font-size: 10px;
-      border-radius: 4px;
-      padding: 1px 5px;
-      letter-spacing: .5px;
-      font-weight: 600;
-    }
-    .char-tag.wen { background: #D6EAF8; color: var(--wen); }
-    .char-tag.bai { background: #FDEDEC; color: var(--bai); }
+    .char-cell{display:flex;flex-direction:column;align-items:center;gap:3px}
+    .char-kanji{font-size:24px;font-weight:700;line-height:1;color:var(--text)}
+    .char-tag{font-size:10px;border-radius:4px;padding:1px 5px;letter-spacing:.5px;font-weight:600}
+    .char-tag.wen{background:#D6EAF8;color:var(--wen)}
+    .char-tag.bai{background:#FDEDEC;color:var(--bai)}
 
-    .phrases-wrap {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      align-content: flex-start;
-    }
-    .phrase-chip {
-      font-size: 13px;
-      background: var(--light);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 3px 10px;
-      color: var(--text);
-      white-space: nowrap;
-    }
-    .phrase-chip b {
-      color: var(--red);
-      font-weight: 700;
-    }
+    .phrases-wrap{display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start}
+    .phrase-chip{font-size:13px;background:var(--light);border:1px solid var(--border);border-radius:6px;padding:3px 10px;color:var(--text);white-space:nowrap;position:relative}
+    .phrase-chip b{color:var(--red);font-weight:700}
+    /* 編輯模式下詞組的刪除按鈕 */
+    .phrase-chip .del-phrase{display:none;position:absolute;top:-6px;right:-6px;width:16px;height:16px;background:#c0392b;color:#fff;border-radius:50%;font-size:10px;line-height:16px;text-align:center;cursor:pointer;font-weight:bold}
 
-    /* ── 分隔線 ── */
-    .divider {
-      text-align: center;
-      font-size: 11px;
-      color: var(--muted);
-      margin: 6px 0;
-      letter-spacing: 1px;
-    }
+    /* 移除字的按鈕（編輯模式） */
+    .del-char-btn{display:none;align-self:center;background:none;border:1px solid #c0392b;color:#c0392b;border-radius:6px;padding:4px 8px;font-size:12px;cursor:pointer;white-space:nowrap;font-family:inherit}
+    .del-char-btn:hover{background:#c0392b;color:#fff}
 
-    /* ── 未找到 ── */
-    .not-found {
-      text-align: center;
-      padding: 30px;
-      color: var(--muted);
-      font-size: 14px;
-    }
+    /* 被隱藏的字 */
+    .char-row.hidden-entry{opacity:.3;border:1px dashed #c0392b}
+    .char-row.hidden-entry .del-char-btn{border-color:#27ae60;color:#27ae60}
+    .char-row.hidden-entry .del-char-btn:hover{background:#27ae60;color:#fff}
 
-    /* ── Loading ── */
-    .loading {
-      text-align: center;
-      padding: 60px 20px;
-      color: var(--muted);
-      font-size: 15px;
-      letter-spacing: 2px;
-    }
-    .dot-ani::after {
-      content: "…";
-      animation: dots 1.2s steps(4, end) infinite;
-    }
-    @keyframes dots {
-      0%,100%{content:""}
-      25%{content:"."}
-      50%{content:".."}
-      75%{content:"..."}
-    }
+    .not-found{text-align:center;padding:30px;color:var(--muted);font-size:14px}
+    .loading{text-align:center;padding:60px 20px;color:var(--muted);font-size:15px;letter-spacing:2px}
+    .dot-ani::after{content:"…";animation:dots 1.2s steps(4,end) infinite}
+    @keyframes dots{0%,100%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
 
-    /* ── 底部說明 ── */
-    .footnote {
-      text-align: center;
-      font-size: 11px;
-      color: var(--muted);
-      margin-top: 30px;
-      line-height: 1.8;
-      opacity: .8;
-    }
-    .bottom-stripe {
-      height: 6px;
-      background: repeating-linear-gradient(90deg,
-        var(--gold) 0, var(--gold) 20px,
-        var(--red) 20px, var(--red) 40px);
-      position: fixed;
-      bottom: 0; left: 0; right: 0;
-    }
+    .footnote{text-align:center;font-size:11px;color:var(--muted);margin-top:30px;line-height:1.8;opacity:.8}
 
-    /* ── RWD ── */
-    @media (max-width: 400px) {
-      .char-row { grid-template-columns: 38px 1fr; }
-      .char-kanji { font-size: 20px; }
-      .phrase-chip { font-size: 12px; }
+    /* ── 底部工具列 ── */
+    .bottom-bar{position:fixed;bottom:0;left:0;right:0;background:var(--cream);border-top:2px solid var(--border);display:flex;align-items:center;justify-content:center;gap:10px;padding:10px 16px;z-index:20;box-shadow:0 -2px 8px var(--shadow)}
+    .edit-toggle{background:var(--edit-bg);color:#FDF6E3;border:none;border-radius:10px;padding:9px 18px;font-size:14px;font-family:inherit;cursor:pointer;letter-spacing:1px;transition:background .2s}
+    .edit-toggle:hover{background:#0f2e0f}
+    .edit-toggle.active{background:#c0392b}
+    .log-btn{background:var(--gold);color:#2C1810;border:none;border-radius:10px;padding:9px 18px;font-size:14px;font-family:inherit;cursor:pointer;letter-spacing:1px;font-weight:600}
+    .log-btn:hover{background:#a87820}
+    .log-badge{background:#c0392b;color:#fff;border-radius:50%;font-size:11px;padding:1px 6px;margin-left:4px}
+
+    /* ── 修改日誌 Modal ── */
+    .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:100;align-items:center;justify-content:center;padding:16px}
+    .modal-overlay.open{display:flex}
+    .modal-box{background:var(--cream);border-radius:14px;width:100%;max-width:560px;max-height:85vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 8px 32px rgba(0,0,0,.3)}
+    .modal-head{background:var(--red);color:#FDF6E3;padding:16px 20px;display:flex;justify-content:space-between;align-items:center}
+    .modal-head h2{font-size:18px;letter-spacing:2px}
+    .modal-close{background:none;border:none;color:#FDF6E3;font-size:22px;cursor:pointer;line-height:1;padding:0 4px}
+    .modal-body{padding:16px;overflow-y:auto;flex:1}
+    .modal-empty{text-align:center;color:var(--muted);padding:30px;font-size:14px}
+    .log-item{background:var(--light);border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin-bottom:8px;font-size:13px;line-height:1.6}
+    .log-item .log-time{font-size:11px;color:var(--muted);display:block;margin-bottom:3px}
+    .log-item .log-action{font-weight:600}
+    .log-item .log-action.remove{color:#c0392b}
+    .log-item .log-action.add{color:#1A5C8B}
+    .modal-actions{padding:14px 16px;border-top:1px solid var(--border);display:flex;gap:10px}
+    .copy-btn{flex:1;background:var(--red);color:#FDF6E3;border:none;border-radius:8px;padding:11px;font-size:15px;font-family:inherit;cursor:pointer;letter-spacing:1px}
+    .copy-btn:hover{background:#6E1414}
+    .clear-btn{background:none;border:1px solid var(--border);border-radius:8px;padding:11px 16px;font-size:14px;font-family:inherit;cursor:pointer;color:var(--muted)}
+    .clear-btn:hover{border-color:#c0392b;color:#c0392b}
+    .copy-confirm{background:#27ae60;color:#fff;border:none;border-radius:8px;padding:11px;font-size:14px;font-family:inherit;text-align:center;display:none}
+
+    .bottom-stripe{height:4px;background:repeating-linear-gradient(90deg,var(--gold) 0,var(--gold) 20px,var(--red) 20px,var(--red) 40px)}
+
+    @media(max-width:400px){
+      .char-row{grid-template-columns:38px 1fr auto}
+      .char-kanji{font-size:20px}
+      .phrase-chip{font-size:12px}
     }
   </style>
 </head>
@@ -337,28 +159,91 @@
   <div class="loading">資料載入中<span class="dot-ani"></span></div>
 </main>
 
-<div class="bottom-stripe"></div>
+<!-- 底部工具列 -->
+<div class="bottom-bar">
+  <button class="edit-toggle" id="editToggle" onclick="toggleEdit()">✏️ 編輯模式</button>
+  <button class="log-btn" onclick="openLog()">
+    📋 修改日誌<span class="log-badge" id="logBadge" style="display:none">0</span>
+  </button>
+</div>
+
+<!-- 修改日誌 Modal -->
+<div class="modal-overlay" id="logModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2>📋 修改日誌</h2>
+      <button class="modal-close" onclick="closeLog()">✕</button>
+    </div>
+    <div class="modal-body" id="logBody"></div>
+    <div class="modal-actions">
+      <button class="copy-btn" id="copyBtn" onclick="copyLog()">複製日誌 → 貼給小龍</button>
+      <button class="clear-btn" onclick="clearLog()">清空</button>
+    </div>
+  </div>
+</div>
 
 <script>
-// ── 資料載入 ──
-let charToRhymes = null;
-let rhymeToChars = null;
-let charPhrases  = null;
-let dataReady    = false;
+// ════════════════════════════════════════
+//  資料 & 狀態
+// ════════════════════════════════════════
+let charToRhymes = null, rhymeToChars = null, charPhrases = null;
+let dataReady = false;
+let editMode = false;
 
+// localStorage 修正資料
+// corrections = { remove: { "身-ian": true, "phrase:風:嘛威「風」": true }, add: { "ian": [{char:"X",label:""}] } }
+const LS_KEY = 'lolo_corrections';
+const LOG_KEY = 'lolo_change_log';
+
+function getCorrections() {
+  try { return JSON.parse(localStorage.getItem(LS_KEY) || '{"remove":{},"add":{}}'); }
+  catch { return { remove:{}, add:{} }; }
+}
+function saveCorrections(c) { localStorage.setItem(LS_KEY, JSON.stringify(c)); }
+
+function getLog() {
+  try { return JSON.parse(localStorage.getItem(LOG_KEY) || '[]'); }
+  catch { return []; }
+}
+function saveLog(log) { localStorage.setItem(LOG_KEY, JSON.stringify(log)); }
+
+function addLogEntry(action, description, data) {
+  const log = getLog();
+  log.push({
+    action,
+    description,
+    data,
+    time: new Date().toLocaleString('zh-TW', {hour12:false})
+  });
+  saveLog(log);
+  updateLogBadge();
+}
+
+function updateLogBadge() {
+  const log = getLog();
+  const badge = document.getElementById('logBadge');
+  if (log.length > 0) {
+    badge.textContent = log.length;
+    badge.style.display = 'inline';
+  } else {
+    badge.style.display = 'none';
+  }
+}
+
+// ════════════════════════════════════════
+//  載入資料
+// ════════════════════════════════════════
 const BASE = './data/';
-
 async function loadData() {
   try {
-    const [a, b, c] = await Promise.all([
-      fetch(BASE + 'ylh_char_to_rhymes.json').then(r => r.json()),
-      fetch(BASE + 'ylh_char_rhyme.json').then(r => r.json()),
-      fetch(BASE + 'ylh_char_phrases.json').then(r => r.json()),
+    const [a,b,c] = await Promise.all([
+      fetch(BASE+'ylh_char_to_rhymes.json').then(r=>r.json()),
+      fetch(BASE+'ylh_char_rhyme.json').then(r=>r.json()),
+      fetch(BASE+'ylh_char_phrases.json').then(r=>r.json()),
     ]);
-    charToRhymes = a;
-    rhymeToChars = b;
-    charPhrases  = c;
-    dataReady    = true;
+    charToRhymes=a; rhymeToChars=b; charPhrases=c;
+    dataReady=true;
+    updateLogBadge();
     showWelcome();
   } catch(e) {
     document.getElementById('main').innerHTML =
@@ -376,94 +261,247 @@ function showWelcome() {
     </div>`;
 }
 
-// ── 查詢邏輯 ──
+// ════════════════════════════════════════
+//  查詢
+// ════════════════════════════════════════
+let lastQueryChar = '';
+
 function doQuery() {
-  const input = document.getElementById('queryInput');
-  const char  = input.value.trim();
+  const char = document.getElementById('queryInput').value.trim();
   if (!char || !dataReady) return;
+  lastQueryChar = char;
+  renderResult(char);
+}
 
+function renderResult(char) {
   const main = document.getElementById('main');
-
   if (!charToRhymes[char]) {
-    main.innerHTML = `
-      <div class="not-found">
-        「${char}」不在歌詞語料庫中<br>
-        <small>（此字未出現在楊麗花歌詞的句末位置）</small><br><br>
-        可試試其他字，例如：風、情、人、望
-      </div>`;
+    main.innerHTML = `<div class="not-found">「${char}」不在歌詞語料庫中<br><small>（此字未出現在楊麗花歌詞的句末位置）</small></div>`;
     return;
   }
 
-  const rhymeMap = charToRhymes[char]; // {rhyme: label, ...}
-  const rhymes   = Object.keys(rhymeMap).sort();
+  const corrections = getCorrections();
+  const rhymeMap = charToRhymes[char];
+  const rhymes = Object.keys(rhymeMap).sort();
 
   let html = `<div class="result-title">「<span class="char-big">${char}</span>」的台語韻腳群</div>`;
 
   rhymes.forEach(rhyme => {
     const label = rhymeMap[rhyme];
-    const peers = (rhymeToChars[rhyme] || []);
-    const visiblePeers = peers.filter(([c]) => (charPhrases[c] || []).length > 0);
+    // 基底清單 + 手動新增
+    const basePeers  = (rhymeToChars[rhyme] || []).filter(([c]) => (charPhrases[c]||[]).length > 0);
+    const addedPeers = (corrections.add[rhyme] || []);
+    const allPeers   = [...basePeers, ...addedPeers.map(e => [e.char, e.label, 0])];
 
-    if (visiblePeers.length === 0) return;
+    if (allPeers.length === 0) return;
 
     let labelHtml = '';
-    if (label === '文') labelHtml = `<span class="rhyme-label wen">文音</span>`;
-    else if (label === '白') labelHtml = `<span class="rhyme-label bai">白音</span>`;
+    if (label==='文') labelHtml=`<span class="rhyme-label wen">文音</span>`;
+    else if (label==='白') labelHtml=`<span class="rhyme-label bai">白音</span>`;
 
     html += `
-      <div class="rhyme-section">
+      <div class="rhyme-section" data-rhyme="${rhyme}">
         <div class="rhyme-header">
           <span class="rhyme-name">${rhyme} 韻</span>
           ${labelHtml}
-          <span class="rhyme-count">${visiblePeers.length} 個字</span>
+          <span class="rhyme-count">${allPeers.length} 個字</span>
+        </div>
+        <div class="add-char-row" id="addrow-${rhyme}">
+          <input type="text" maxlength="1" placeholder="字" id="addinput-${rhyme}">
+          <button onclick="addChar('${rhyme}')">＋ 新增</button>
         </div>
         <div class="char-list">`;
 
-    visiblePeers.forEach(([peerChar, peerLabel]) => {
-      const phrases = (charPhrases[peerChar] || []).sort().slice(0, 6);
-      if (phrases.length === 0) return;
+    allPeers.forEach(([peerChar, peerLabel]) => {
+      const removeKey = `${peerChar}-${rhyme}`;
+      const isHidden  = !!corrections.remove[removeKey];
+      const phrases   = (charPhrases[peerChar] || []).sort().slice(0,6);
 
       let tagHtml = '';
-      if (peerLabel === '文') tagHtml = `<span class="char-tag wen">文</span>`;
-      else if (peerLabel === '白') tagHtml = `<span class="char-tag bai">白</span>`;
+      if (peerLabel==='文') tagHtml=`<span class="char-tag wen">文</span>`;
+      else if (peerLabel==='白') tagHtml=`<span class="char-tag bai">白</span>`;
+
+      const btnLabel = isHidden ? '↩ 還原' : '✕ 移除';
+      const btnFn    = isHidden
+        ? `restoreChar('${peerChar}','${rhyme}')`
+        : `removeChar('${peerChar}','${rhyme}')`;
 
       const chipsHtml = phrases.map(p => {
-        // 把「」內的字用紅色標示
-        const formatted = p.replace(/「(.+?)」/, (_, m) => `「<b>${m}</b>」`);
-        return `<span class="phrase-chip">${formatted}</span>`;
+        const phraseKey = `phrase:${peerChar}:${p}`;
+        const phraseHidden = !!corrections.remove[phraseKey];
+        if (phraseHidden && !editMode) return '';
+        const formatted = p.replace(/「(.+?)」/, (_,m) => `「<b>${m}</b>」`);
+        return `<span class="phrase-chip" data-key="${phraseKey}">
+          ${formatted}
+          <span class="del-phrase" onclick="removePhrase('${phraseKey}','${p}','${peerChar}')">✕</span>
+        </span>`;
       }).join('');
 
       html += `
-        <div class="char-row">
+        <div class="char-row${isHidden?' hidden-entry':''}" id="row-${peerChar}-${rhyme}">
           <div class="char-cell">
             <span class="char-kanji">${peerChar}</span>
             ${tagHtml}
           </div>
           <div class="phrases-wrap">${chipsHtml}</div>
+          <button class="del-char-btn" onclick="${btnFn}">${btnLabel}</button>
         </div>`;
     });
 
-    html += `</div></div>`;  // char-list + rhyme-section
+    html += `</div></div>`;
   });
 
-  html += `
-    <div class="footnote">
-      資料來源：楊麗花《曲未眠》歌詞全集 × 教育部台語常用詞辭典<br>
-      （文）= 文音　（白）= 白音　請以耳聽確認實際押韻效果
-    </div>`;
-
+  html += `<div class="footnote">資料來源：楊麗花《曲未眠》× 教育部台語辭典<br>（文）= 文音　（白）= 白音　請以耳聽確認押韻效果</div>`;
   main.innerHTML = html;
-  main.scrollTop = 0;
+
+  if (editMode) applyEditMode(true);
 }
 
-// ── 鍵盤 Enter 觸發 ──
+// ════════════════════════════════════════
+//  編輯模式
+// ════════════════════════════════════════
+function toggleEdit() {
+  editMode = !editMode;
+  const btn = document.getElementById('editToggle');
+  btn.textContent = editMode ? '✏️ 結束編輯' : '✏️ 編輯模式';
+  btn.classList.toggle('active', editMode);
+  applyEditMode(editMode);
+}
+
+function applyEditMode(on) {
+  document.querySelectorAll('.del-char-btn').forEach(b => b.style.display = on ? 'block' : 'none');
+  document.querySelectorAll('.del-phrase').forEach(b => b.style.display = on ? 'block' : 'none');
+  document.querySelectorAll('.add-char-row').forEach(r => r.style.display = on ? 'flex' : 'none');
+  // 被隱藏的字：非編輯模式下整行隱藏
+  document.querySelectorAll('.char-row.hidden-entry').forEach(r => {
+    r.style.display = on ? 'grid' : 'none';
+  });
+}
+
+// ── 移除某字從某韻 ──
+function removeChar(char, rhyme) {
+  const corrections = getCorrections();
+  corrections.remove[`${char}-${rhyme}`] = true;
+  saveCorrections(corrections);
+  addLogEntry('remove_char', `從「${rhyme}韻」移除「${char}」`, {char, rhyme});
+  renderResult(lastQueryChar);
+  if (editMode) applyEditMode(true);
+}
+
+function restoreChar(char, rhyme) {
+  const corrections = getCorrections();
+  delete corrections.remove[`${char}-${rhyme}`];
+  saveCorrections(corrections);
+  addLogEntry('restore_char', `還原「${char}」到「${rhyme}韻」`, {char, rhyme});
+  renderResult(lastQueryChar);
+  if (editMode) applyEditMode(true);
+}
+
+// ── 移除詞組 ──
+function removePhrase(key, phrase, char) {
+  const corrections = getCorrections();
+  corrections.remove[key] = true;
+  saveCorrections(corrections);
+  addLogEntry('remove_phrase', `移除「${char}」的詞組：${phrase}`, {key, phrase, char});
+  renderResult(lastQueryChar);
+  if (editMode) applyEditMode(true);
+}
+
+// ── 新增字到某韻 ──
+function addChar(rhyme) {
+  const input = document.getElementById(`addinput-${rhyme}`);
+  const char  = input.value.trim();
+  if (!char) return;
+  const corrections = getCorrections();
+  if (!corrections.add[rhyme]) corrections.add[rhyme] = [];
+  // 避免重複
+  if (corrections.add[rhyme].some(e => e.char === char)) {
+    input.value = ''; return;
+  }
+  corrections.add[rhyme].push({char, label:''});
+  saveCorrections(corrections);
+  addLogEntry('add_char', `在「${rhyme}韻」新增「${char}」`, {char, rhyme});
+  input.value = '';
+  renderResult(lastQueryChar);
+  if (editMode) applyEditMode(true);
+}
+
+// ════════════════════════════════════════
+//  修改日誌
+// ════════════════════════════════════════
+function openLog() {
+  const log = getLog();
+  const body = document.getElementById('logBody');
+
+  if (log.length === 0) {
+    body.innerHTML = `<div class="modal-empty">目前還沒有任何修改記錄。<br>開啟編輯模式後，增刪的動作會自動記錄在這裡。</div>`;
+  } else {
+    body.innerHTML = log.slice().reverse().map(entry => `
+      <div class="log-item">
+        <span class="log-time">🕐 ${entry.time}</span>
+        <span class="log-action ${entry.action.startsWith('remove')?'remove':'add'}">
+          ${entry.action==='remove_char' ? '🗑 移除字' :
+            entry.action==='restore_char' ? '↩ 還原字' :
+            entry.action==='remove_phrase' ? '🗑 移除詞組' :
+            entry.action==='add_char' ? '➕ 新增字' : entry.action}
+        </span>：${entry.description}
+      </div>`).join('');
+  }
+
+  document.getElementById('logModal').classList.add('open');
+}
+
+function closeLog() {
+  document.getElementById('logModal').classList.remove('open');
+}
+
+function copyLog() {
+  const log = getLog();
+  if (log.length === 0) return;
+
+  // 產生給小龍的格式
+  const lines = ['【洛洛的台語押韻寶典修改日誌】', `共 ${log.length} 筆，請套用到資料庫：`, ''];
+  log.forEach((e,i) => {
+    lines.push(`${i+1}. [${e.time}] ${e.description}`);
+    lines.push(`   指令：${JSON.stringify(e.data)}`);
+  });
+  lines.push('');
+  lines.push('（以上）');
+
+  const text = lines.join('\n');
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(() => {
+      const btn = document.getElementById('copyBtn');
+      btn.textContent = '✅ 已複製！請貼給小龍';
+      setTimeout(() => { btn.textContent = '複製日誌 → 貼給小龍'; }, 2500);
+    });
+  } else {
+    // 降級方案：顯示文字讓手動複製
+    document.getElementById('logBody').innerHTML +=
+      `<textarea style="width:100%;height:120px;margin-top:12px;font-size:12px;border-radius:6px;padding:8px">${text}</textarea>`;
+  }
+}
+
+function clearLog() {
+  if (!confirm('確定要清空修改日誌嗎？（修正效果仍會保留）')) return;
+  saveLog([]);
+  updateLogBadge();
+  closeLog();
+}
+
+// ════════════════════════════════════════
+//  初始化
+// ════════════════════════════════════════
 document.addEventListener('DOMContentLoaded', () => {
   loadData();
   document.getElementById('queryInput').addEventListener('keydown', e => {
     if (e.key === 'Enter') doQuery();
   });
-  // 自動聚焦
   document.getElementById('queryInput').focus();
+  // 點 Modal 背景關閉
+  document.getElementById('logModal').addEventListener('click', e => {
+    if (e.target === e.currentTarget) closeLog();
+  });
 });
 </script>
 </body>
