@@ -98,6 +98,20 @@
     .dict-char-item .dtag.wen{background:#D6EAF8;color:var(--wen)}
     .dict-char-item .dtag.bai{background:#FDEDEC;color:var(--bai)}
 
+    /* 移動詞組 */
+    .move-phrase{display:none;position:absolute;top:-6px;left:-6px;width:16px;height:16px;background:var(--gold);color:#2C1810;border-radius:50%;font-size:9px;line-height:16px;text-align:center;cursor:pointer;font-weight:bold}
+    /* 移動目標選擇 Modal */
+    .move-modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:200;align-items:flex-end;justify-content:center;padding:0}
+    .move-modal-overlay.open{display:flex}
+    .move-modal{background:var(--cream);border-radius:14px 14px 0 0;width:100%;max-width:560px;padding:20px 20px 36px}
+    .move-modal h3{font-size:16px;color:var(--red);margin-bottom:4px;letter-spacing:1px}
+    .move-modal .phrase-preview{font-size:13px;color:var(--muted);margin-bottom:14px}
+    .move-modal .phrase-preview b{color:var(--red)}
+    .rhyme-options{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+    .rhyme-opt-btn{background:var(--light);border:1.5px solid var(--border);border-radius:8px;padding:8px 16px;font-size:15px;font-family:inherit;cursor:pointer;transition:all .15s}
+    .rhyme-opt-btn:hover{background:var(--red);color:#FDF6E3;border-color:var(--red)}
+    .move-cancel{width:100%;background:none;border:1px solid var(--border);border-radius:8px;padding:10px;font-size:14px;font-family:inherit;cursor:pointer;color:var(--muted)}
+
     .not-found{text-align:center;padding:30px;color:var(--muted);font-size:14px}
     .loading{text-align:center;padding:60px 20px;color:var(--muted);font-size:15px;letter-spacing:2px}
     .dot-ani::after{content:"";animation:dots 1.2s steps(4,end) infinite}
@@ -163,6 +177,16 @@
   <button class="log-btn" onclick="openLog()">
     📋 修改日誌<span class="log-badge" id="logBadge" style="display:none">0</span>
   </button>
+</div>
+
+<!-- 移動詞組 Modal -->
+<div class="move-modal-overlay" id="moveModal">
+  <div class="move-modal">
+    <h3>→ 移動詞組到指定韻</h3>
+    <div class="phrase-preview" id="movePhrasePreview"></div>
+    <div class="rhyme-options" id="rhymeOptions"></div>
+    <button class="move-cancel" onclick="closeMoveModal()">取消</button>
+  </div>
 </div>
 
 <div class="modal-overlay" id="logModal">
@@ -346,15 +370,23 @@ function renderResult(char) {
         : `removeChar('${pChar}','${listKey}')`;
       const btnLabel = isHidden ? '↩ 還原' : '✕ 移除';
 
-      const chipsHtml = allPhrases.map(p => {
+      // 加上「移動目標」的詞組（其他韻移過來的）
+      const movedIn = (corrections.move_to || {})[`${pChar}|${listKey}`] || [];
+      const allPhrasesWithMoved = [...allPhrases, ...movedIn.filter(p => !allPhrases.includes(p))];
+
+      const chipsHtml = allPhrasesWithMoved.map(p => {
         const phraseKey    = `phrase:${pChar}:${p}`;
         const phraseHidden = !!corrections.remove[phraseKey];
         if (phraseHidden && !editMode) return '';
         const formatted = p.replace(/「(.+?)」/, (_,m) => `「<b>${m}</b>」`);
         const style     = phraseHidden ? 'opacity:.35;text-decoration:line-through;' : '';
-        return `<span class="phrase-chip" style="${style}">
+        // 移入的詞組加上淡金框標示
+        const isMoved   = movedIn.includes(p);
+        const extraStyle = isMoved ? 'border-color:var(--gold);' : '';
+        return `<span class="phrase-chip" style="${style}${extraStyle}" title="${isMoved?'已手動移入':''}">
           ${formatted}
-          <span class="del-phrase" onclick="removePhrase('${phraseKey}','${p}','${pChar}')">✕</span>
+          <span class="move-phrase" onclick="openMoveModal('${pChar}','${p.replace(/'/g,"\\'")}','${listKey}')">→</span>
+          <span class="del-phrase" onclick="removePhrase('${phraseKey}','${p.replace(/'/g,"\\'")}','${pChar}')">✕</span>
         </span>`;
       }).join('');
 
@@ -428,6 +460,7 @@ function toggleEdit() {
 function applyEditMode(on) {
   document.querySelectorAll('.del-char-btn').forEach(b   => b.style.display = on?'block':'none');
   document.querySelectorAll('.del-phrase').forEach(b     => b.style.display = on?'block':'none');
+  document.querySelectorAll('.move-phrase').forEach(b    => b.style.display = on?'block':'none');
   document.querySelectorAll('.add-char-row').forEach(r   => r.style.display = on?'flex':'none');
   document.querySelectorAll('.add-phrase-row').forEach(r => r.style.display = on?'flex':'none');
   document.querySelectorAll('.char-row.hidden-entry').forEach(r => r.style.display = on?'grid':'none');
@@ -470,6 +503,65 @@ function addPhrase(char, key) {
   input.value = '';
   renderResult(lastQueryChar); if (editMode) applyEditMode(true);
 }
+// ══════════════════════════════════════
+//  移動詞組
+// ══════════════════════════════════════
+let _moveChar = '', _movePhrase = '', _moveFromKey = '';
+
+function openMoveModal(char, phrase, fromKey) {
+  _moveChar = char; _movePhrase = phrase; _moveFromKey = fromKey;
+
+  const formatted = phrase.replace(/「(.+?)」/, (_,m) => `「<b>${m}</b>」`);
+  document.getElementById('movePhrasePreview').innerHTML =
+    `詞組：${formatted}<br>目前在：<b>${fromKey}</b> 韻群`;
+
+  // 收集這個字的所有可用韻（語料 + 字典）
+  const corpusRhymes  = (charRhymeInfo[char] || []).map(e => ({
+    key: e.is_independent ? e.rhyme : e.base,
+    label: e.rhyme + (e.label ? `(${e.label})` : '')
+  }));
+  const dictRhymes    = (charDictIndex[char] || []).map(e => {
+    const isInd = (e.base === e.rhyme) && /[nmg]$/.test(e.rhyme) && !e.rhyme.endsWith('nn');
+    return { key: isInd ? e.rhyme : e.base, label: e.rhyme + (e.label ? `(${e.label})` : '') };
+  });
+  // 合併去重
+  const seen = new Set(); const allRhymes = [];
+  [...corpusRhymes, ...dictRhymes].forEach(r => {
+    if (!seen.has(r.key) && r.key !== fromKey) { seen.add(r.key); allRhymes.push(r); }
+  });
+
+  const opts = document.getElementById('rhymeOptions');
+  opts.innerHTML = allRhymes.length
+    ? allRhymes.map(r =>
+        `<button class="rhyme-opt-btn" onclick="applyMovePhrase('${r.key}')">${r.label} 韻</button>`
+      ).join('')
+    : `<span style="color:var(--muted);font-size:13px">找不到其他可選的韻母（請確認字典資料）</span>`;
+
+  document.getElementById('moveModal').classList.add('open');
+}
+
+function closeMoveModal() {
+  document.getElementById('moveModal').classList.remove('open');
+}
+
+function applyMovePhrase(toKey) {
+  const c = getCorrections();
+  // 1. 從原來位置隱藏
+  c.remove[`phrase:${_moveChar}:${_movePhrase}`] = true;
+  // 2. 加到目標韻
+  if (!c.move_to) c.move_to = {};
+  const destKey = `${_moveChar}|${toKey}`;
+  if (!c.move_to[destKey]) c.move_to[destKey] = [];
+  if (!c.move_to[destKey].includes(_movePhrase)) c.move_to[destKey].push(_movePhrase);
+  saveCorrections(c);
+  addLogEntry('move_phrase',
+    `將「${_moveChar}」的詞組「${_movePhrase}」從 ${_moveFromKey} 韻移至 ${toKey} 韻`,
+    { action:'move_phrase', char:_moveChar, phrase:_movePhrase, from_key:_moveFromKey, to_key:toKey });
+  closeMoveModal();
+  renderResult(lastQueryChar);
+  if (editMode) applyEditMode(true);
+}
+
 function toggleDict(id) {
   const el  = document.getElementById(id);
   const btn = el.previousElementSibling;
