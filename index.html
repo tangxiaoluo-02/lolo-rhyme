@@ -185,6 +185,7 @@
 // ══════════════════════════════════════
 let charRhymeInfo  = null;  // char → [{rhyme,base,label,is_independent}]
 let dictBaseChars  = null;  // base → [{char,rhyme,label,in_corpus,phrases}]
+let charDictIndex  = null;  // char → [{rhyme,base,label}]（字典全字查詢）
 let baseCharData   = null;  // base → [{char,rhyme,label,count,phrases}]
 let dataReady      = false;
 let editMode       = false;
@@ -222,14 +223,16 @@ function updateLogBadge() {
 // ══════════════════════════════════════
 async function loadData() {
   try {
-    const [a, b, c] = await Promise.all([
+    const [a, b, c, d] = await Promise.all([
       fetch(BASE_URL+'ylh_char_rhyme_info.json').then(r=>r.json()),
       fetch(BASE_URL+'ylh_base_char_data.json').then(r=>r.json()),
       fetch(BASE_URL+'ylh_dict_base_chars.json').then(r=>r.json()),
+      fetch(BASE_URL+'ylh_char_dict_index.json').then(r=>r.json()),
     ]);
     charRhymeInfo = a;
     baseCharData  = b;
     dictBaseChars = c;
+    charDictIndex = d;
     dataReady = true;
     updateLogBadge();
     showWelcome();
@@ -261,14 +264,32 @@ function doQuery() {
 
 function renderResult(char) {
   const main = document.getElementById('main');
-  const entries = charRhymeInfo[char];
-  if (!entries || entries.length === 0) {
-    main.innerHTML = `<div class="not-found">「${char}」不在歌詞語料庫中<br><small>（此字未出現在楊麗花歌詞的句末押韻位置）</small><br><br>可試試：風、情、人、望、天</div>`;
-    return;
+  // 來源判斷：優先語料，fallback 字典
+  let entries    = charRhymeInfo[char] || null;
+  let fromCorpus = !!entries;
+
+  if (!entries) {
+    // 字典 fallback
+    const dictEntries = charDictIndex[char];
+    if (!dictEntries || dictEntries.length === 0) {
+      main.innerHTML = `<div class="not-found">「${char}」在楊麗花歌詞及教育部台語辭典中均查無讀音資料。</div>`;
+      return;
+    }
+    // 補上 is_independent 欄位
+    entries = dictEntries.map(e => ({
+      ...e,
+      is_independent: (e.base === e.rhyme) && /[nmg]$/.test(e.rhyme) && !e.rhyme.endsWith('nn')
+    }));
   }
 
   const corrections = getCorrections();
-  let html = `<div class="result-title">「<span class="char-big">${char}</span>」的台語韻腳群</div>`;
+  const dictOnlyBanner = !fromCorpus
+    ? `<div style="text-align:center;font-size:12px;color:var(--muted);margin-bottom:16px;padding:8px 16px;background:var(--light);border-radius:8px;border:1px dashed var(--border)">
+        📖「${char}」未出現在楊麗花歌詞句末，以下為台語辭典同韻字供參考<br>
+        <small>可在下方字典區塊找到「${char}」，點選即可新增自訂詞組</small>
+       </div>` : '';
+
+  let html = `<div class="result-title">「<span class="char-big">${char}</span>」的台語韻腳群</div>${dictOnlyBanner}`;
 
   entries.forEach(entry => {
     const { rhyme, base, label, is_independent } = entry;
